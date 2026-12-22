@@ -1,0 +1,158 @@
+/* Right column: the ticket panel, the reminder/notification/share panels
+   and the booking dialog. */
+
+.ed-ticket {
+    padding: 28px;
+}
+
+.ed-ticket__price {
+    align-items: baseline;
+    gap: var(--s3);
+}
+
+.ed-ticket__amount {
+    font-size: 34px;
+    line-height: 40px;
+}
+
+.ed-tiers {
+    gap: 0;
+    margin-top: var(--s5);
+    border-top: var(--hairline);
+}
+
+.ed-tier {
+    gap: var(--s3);
+    padding: var(--s3) 0;
+    border-bottom: var(--hairline);
+    text-align: left;
+    width: 100%;
+}
+
+.ed-tier--on {
+    color: var(--accent);
+}
+
+.ed-tier[disabled] {
+    color: var(--ink-600);
+    cursor: not-allowed;
+}
+
+.ed-ticket__cta {
+    margin-top: var(--s5);
+}
+
+.ed-ticket__actions {
+    gap: var(--s2);
+    margin-top: var(--s4);
+    flex-wrap: wrap;
+}
+
+/* `.grow` would let these shrink past their label, and a centred .btn then
+   spills its icon out of both edges. They keep their content width and wrap. */
+.ed-ticket__action {
+    padding: var(--s3) var(--s2);
+    flex: 1 1 auto;
+    min-width: max-content;
+}
+
+.ed-ticket__note {
+    margin-top: var(--s4);
+}
+
+/* ---------- reminder, notification and share panels ---------- */
+.ed-panel__head {
+    gap: var(--s3);
+    align-items: flex-start;
+}
+
+.ed-panel__icon {
+    flex: none;
+    display: flex;
+}
+
+.ed-panel__headtext {
+    gap: var(--s1);
+}
+
+.ed-panel__chips {
+    gap: var(--s2);
+    margin-top: var(--s5);
+}
+
+.ed-panel__rule {
+    margin: 14px 0;
+}
+
+.ed-panel__switch {
+    gap: var(--s4);
+    padding: 10px 0;
+}
+
+.ed-panel__note {
+    margin-top: var(--s3);
+}
+
+.ed-panel__link {
+    gap: var(--s2);
+    margin-top: 14px;
+}
+
+.ed-share__url {
+    overflow: hidden;
+}
+
+.ed-share__url span {
+    white-space: nowrap;
+}
+
+.ed-chip__clear {
+    margin-left: 2px;
+}
+
+/* ---------- booking dialog ---------- */
+.ed-booking__head {
+    gap: 6px;
+}
+
+.ed-booking__event {
+    margin-top: var(--s6);
+    background: var(--paper-1);
+}
+
+.ed-booking__meta {
+    margin-top: var(--s1);
+}
+
+.ed-booking__lines {
+    margin-top: var(--s5);
+}
+
+.ed-booking__total {
+    gap: var(--s4);
+    padding-top: var(--s4);
+    margin-top: var(--s1);
+    border-top: 2px solid var(--ink);
+}
+
+.ed-booking__confirm {
+    margin-top: var(--s6);
+}
+
+.ed-booking__note {
+    gap: var(--s2);
+    margin-top: var(--s4);
+    align-items: flex-start;
+}
+
+.ed-booking__note-icon {
+    flex: none;
+    display: flex;
+    margin-top: 3px;
+}
+
+@media (max-width: 560px) {
+    .ed-ticket {
+        padding: var(--s5);
+    }
+}

@@ -1,0 +1,63 @@
+/* Page scaffold: the two columns, the loading state and the breakpoints. */
+
+.ed-main {
+    padding-top: var(--s9);
+    padding-bottom: var(--s12);
+}
+
+.ed-columns {
+    gap: var(--s11);
+    align-items: flex-start;
+}
+
+.ed-content {
+    gap: var(--s9);
+}
+
+.ed-aside {
+    width: 400px;
+    flex: none;
+    gap: var(--s5);
+}
+
+.ed-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s4);
+    min-height: 60vh;
+}
+
+/* .scrim sets display:flex, which would otherwise beat the hidden attribute. */
+.ed-page .scrim[hidden] {
+    display: none;
+}
+
+@media (max-width: 1180px) {
+    .ed-columns {
+        gap: var(--s8);
+    }
+
+    .ed-aside {
+        width: 340px;
+    }
+}
+
+@media (max-width: 900px) {
+    .ed-columns {
+        flex-direction: column;
+        gap: var(--s9);
+    }
+
+    /* Stacked, .grow no longer widens the content column: both need to be
+       told to fill the row, or they shrink to their content. */
+    .ed-content,
+    .ed-aside {
+        width: 100%;
+    }
+
+    .ed-main {
+        padding-bottom: var(--s9);
+    }
+}

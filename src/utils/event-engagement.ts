@@ -30,8 +30,14 @@ function readJson<T>(key: string, fallback: T): T {
     }
 }
 
-function writeJson<T>(key: string, value: T) {
-    localStorage.setItem(key, JSON.stringify(value));
+/** False when storage refuses the write: private mode, full quota, blocked site data. */
+function writeJson<T>(key: string, value: T): boolean {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 export function getSavedEventIds() {
@@ -52,7 +58,10 @@ export function toggleSavedEvent(eventKey: string) {
         saved.add(eventKey);
     }
 
-    writeJson(SAVED_EVENTS_KEY, [...saved]);
+    // null, not a boolean: the caller must be able to tell "now saved" from
+    // "could not save" instead of reporting a change that did not happen.
+    if (!writeJson(SAVED_EVENTS_KEY, [...saved])) return null;
+
     return saved.has(eventKey);
 }
 

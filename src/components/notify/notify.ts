@@ -1,6 +1,6 @@
 import "./notify.css";
 
-export function showMessage(message: string, type: "success" | "error") {
+export function showMessage(message: string, type: "success" | "error" | "info") {
     const existing = document.querySelector(".notify");
     if (existing) existing.remove();
 
@@ -12,6 +12,7 @@ export function showMessage(message: string, type: "success" | "error") {
 
     setTimeout(() => {
         strip.classList.add("hide");
-        setTimeout(() => strip.remove());
+        // Matches the notify-out animation in notify.css.
+        setTimeout(() => strip.remove(), 200);
     }, 3000);
 }

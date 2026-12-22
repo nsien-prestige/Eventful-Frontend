@@ -1,0 +1,145 @@
+/* Buttons, links and icon buttons. */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    padding: 12px 20px;
+    border: var(--border-ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    min-height: 44px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+}
+
+.btn--outline {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
+}
+
+.btn--outline:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.btn--inverse {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+}
+
+.btn--inverse:hover {
+    background: var(--accent-200);
+    border-color: var(--accent-200);
+    color: var(--ink);
+}
+
+.btn--danger {
+    background: var(--error);
+    border-color: var(--error);
+    color: #fff;
+}
+
+.btn--danger:hover {
+    background: var(--error-700);
+    border-color: var(--error-700);
+    color: #fff;
+}
+
+.btn--quiet {
+    background: transparent;
+    border-color: var(--rule-2);
+    color: var(--ink);
+}
+
+.btn--quiet:hover {
+    background: var(--paper-1);
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.btn--lg {
+    padding: 16px 32px;
+}
+
+.btn--xs {
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.btn--block {
+    width: 100%;
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+    background: var(--paper-2);
+    border-color: var(--rule-2);
+    color: var(--ink-600);
+    cursor: not-allowed;
+}
+
+.btn[disabled]:hover,
+.btn[aria-disabled="true"]:hover {
+    background: var(--paper-2);
+    border-color: var(--rule-2);
+    color: var(--ink-600);
+}
+
+.link {
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.link:hover {
+    color: var(--ink);
+}
+
+/* Icons keep their size inside flex buttons and links. */
+.btn svg,
+.link svg {
+    flex: none;
+}
+
+.iconbtn {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--hairline-strong);
+    background: transparent;
+    color: var(--ink);
+}
+
+.iconbtn:hover {
+    border-color: var(--ink);
+}
+

@@ -1,4 +1,4 @@
-const BASE = "http://localhost:4000";
+const BASE = import.meta.env.VITE_API_URL;
 
 function authHeaders(): HeadersInit {
     const token = localStorage.getItem("token") || "";
@@ -10,14 +10,17 @@ function authHeaders(): HeadersInit {
 
 // ── Init payment ──────────────────────────────────────────────
 // POST /payment/init
+// One ticket of the chosen tier. The server prices it, so no amount is sent
+// from here.
 // Returns { authorizationUrl: string, reference: string }
 export async function initPayment(
-    eventId: string
+    eventId: string,
+    ticketTier: string
 ): Promise<{ authorizationUrl: string; reference: string }> {
     const res = await fetch(`${BASE}/payment/init`, {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({ eventId }),
+        body: JSON.stringify({ eventId, ticketTier }),
     });
 
     if (!res.ok) {

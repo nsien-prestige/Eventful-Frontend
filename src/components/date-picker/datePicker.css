@@ -1,139 +1,149 @@
-/* ===== PREMIUM SAAS DATE PICKER ===== */
+/* flatpickr theme — Broadsheet.
+   Square corners, hairlines, ink for the selected day, vermilion for
+   today. Matches the .daygrid and .timepick blocks in the design. */
 
 .flatpickr-calendar {
-    border-radius: 22px;
-    border: none;
-    box-shadow: 
-        0 25px 70px rgba(20, 10, 40, 0.15),
-        0 5px 20px rgba(20, 10, 40, 0.08);
-    padding: 18px;
-    font-family: inherit;
-    backdrop-filter: blur(16px);
-    background: rgba(255, 255, 255, 0.95);
+    border-radius: 0;
+    border: var(--border-ink);
+    box-shadow: 6px 6px 0 rgba(20, 17, 14, 0.12);
+    padding: var(--s3);
+    font-family: var(--font-text);
+    background: var(--card);
 }
 
-/* ================= HEADER ================= */
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after {
+    display: none;
+}
 
+/* ---------- header ---------- */
 .flatpickr-months {
-    margin-bottom: 10px;
+    margin-bottom: var(--s2);
 }
 
-.flatpickr-current-month {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
+.flatpickr-current-month,
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    font-family: var(--font-display);
     font-weight: 600;
-    font-size: 17px;
-    color: #1e1f2e;
-    letter-spacing: -0.2px;
-}
-
-/* Month dropdown */
-.flatpickr-current-month .flatpickr-monthDropdown-months {
-    font-weight: 600;
-    font-size: 17px;
-    border: none;
+    font-size: 19px;
+    color: var(--ink);
     background: transparent;
-    color: #1e1f2e;
+    border: none;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
     cursor: pointer;
 }
 
-/* Year input */
-.flatpickr-current-month input.cur-year {
-    font-weight: 600;
-    font-size: 17px;
-    border: none;
-    background: transparent;
-    color: #1e1f2e;
-}
-
-/* Navigation arrows */
-
 .flatpickr-prev-month,
 .flatpickr-next-month {
-    border-radius: 12px;
-    transition: all 0.2s ease;
     padding: 6px;
+    fill: var(--ink);
 }
 
 .flatpickr-prev-month:hover,
 .flatpickr-next-month:hover {
-    background: #eef1ff;
-    transform: scale(1.1);
+    background: var(--paper-1);
 }
 
-/* ================= WEEKDAYS ================= */
+.flatpickr-prev-month:hover svg,
+.flatpickr-next-month:hover svg {
+    fill: var(--accent);
+}
 
-.flatpickr-weekday {
-    color: #7a7f95;
+/* ---------- weekdays ---------- */
+.flatpickr-weekdays {
+    background: transparent;
+}
+
+span.flatpickr-weekday {
+    color: var(--ink-600);
+    background: transparent;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* ---------- days ---------- */
+.flatpickr-day {
+    border-radius: 0;
+    border-color: transparent;
+    color: var(--ink-700);
     font-weight: 500;
     font-size: 13px;
 }
 
-/* ================= DAYS ================= */
-
-.flatpickr-day {
-    border-radius: 14px;
-    transition: all 0.18s ease;
-    font-weight: 500;
-}
-
 .flatpickr-day:hover {
-    background: #eef1ff;
-    transform: scale(1.08);
+    background: var(--paper-1);
+    border-color: transparent;
+    color: var(--ink);
 }
 
 .flatpickr-day.today {
-    border: 1px solid #3659e3;
+    border: 1px solid var(--accent);
+    color: var(--accent);
 }
 
-.flatpickr-day.selected {
-    background: linear-gradient(135deg, #3659e3, #4f7cff);
-    border: none;
-    box-shadow: 0 10px 25px rgba(54, 89, 227, 0.35);
-    color: white;
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.today.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
 }
 
-/* Disabled days */
-.flatpickr-day.flatpickr-disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay {
+    color: var(--rule-2);
 }
 
-/* ================= TIME PICKER ================= */
-
+/* ---------- time ---------- */
 .flatpickr-time {
-    border-top: 1px solid #eee;
-    padding-top: 12px;
+    border-top: var(--hairline);
+    padding-top: var(--s3);
 }
 
-.flatpickr-time input {
+.flatpickr-time input,
+.flatpickr-time .flatpickr-am-pm {
     font-weight: 600;
     font-size: 15px;
+    color: var(--ink);
 }
 
-/* ================= ALT INPUT FIELD ================= */
+.flatpickr-time input:hover,
+.flatpickr-time .flatpickr-am-pm:hover {
+    background: var(--paper-1);
+}
 
+/* ---------- the input flatpickr renders ---------- */
 .flatpickr-input {
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 16px;
-    border: 1px solid #d8d6e0;
-    transition: 0.2s ease;
+    width: 100%;
+    background: var(--card);
+    border: var(--hairline-strong);
+    border-radius: 0;
+    padding: 11px 14px;
+    min-height: 44px;
     font-size: 15px;
     font-weight: 500;
 }
 
 .flatpickr-input:focus {
-    border-color: #3659e3;
-    box-shadow: 0 0 0 3px rgba(54, 89, 227, 0.15);
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .floating-field.has-value label {
     top: 0;
     transform: translateY(-50%);
-    font-size: 12px;
-    color: #3659e3;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
     font-weight: 600;
 }

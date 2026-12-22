@@ -1,20 +1,9 @@
-/* RESET */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+/* ============================================================
+   Eventful — global stylesheet
+   Loaded once from main.ts. Order matters: tokens, then base,
+   then shared components. Per-page CSS loads after this.
+   ============================================================ */
 
-html, body {
-    overflow-x: hidden;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f8f9fc;
-    color: #111;
-    transition: background 0.5s ease, color 0.5s ease;
-}
-
-
-
+@import "./tokens.css";
+@import "./base.css";
+@import "./components/index.css";

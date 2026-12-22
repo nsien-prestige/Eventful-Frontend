@@ -1,0 +1,203 @@
+/* Shells the pages mount into: dashboard sidebar, create form, auth, payment. */
+
+.side {
+    width: 248px;
+    flex: none;
+    background: var(--paper-1);
+    border-right: var(--hairline);
+    padding: var(--s6) var(--s5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+    align-self: stretch;
+}
+
+.side__link {
+    display: block;
+    padding: 10px var(--s3);
+    color: var(--ink-700);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.side__link:hover:not(.side__link--active) {
+    background: var(--paper-2);
+    color: var(--ink);
+}
+
+.side__link--active {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+/* ---------- form card (create event) ---------- */
+.formcard {
+    background: var(--card);
+    border: var(--hairline);
+    padding: 28px;
+}
+
+.formcard__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s4);
+    padding-bottom: var(--s5);
+    border-bottom: var(--hairline);
+    margin-bottom: var(--s6);
+}
+
+.upload {
+    border: 1px dashed var(--rule-2);
+    background: var(--paper-1);
+    padding: var(--s8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s3);
+    text-align: center;
+}
+
+.timepick {
+    border: var(--hairline-strong);
+    background: var(--card);
+    padding: var(--s2);
+    width: 160px;
+    max-height: 184px;
+    overflow: hidden;
+}
+
+.timepick__opt {
+    padding: var(--s2) 10px;
+    font-size: 14px;
+}
+
+.timepick__opt--on {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.daygrid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.daygrid span,
+.daygrid button {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.daygrid button:hover {
+    background: var(--paper-1);
+}
+
+.daygrid .on {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.daygrid .head {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+}
+
+/* ---------- auth ---------- */
+/* Login and Signup are the same screen with a different card, so the spacing
+   the approved screens put around the shared parts lives here, not twice in
+   the two pages. Both render: .auth > .stack > a.t-brand + form.auth__card. */
+.auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s12) var(--shell-pad);
+}
+
+/* min-width: 0 so the stack may shrink below the card width; without it the
+   card keeps its 460px on a narrow screen and is clipped. */
+.auth > .stack {
+    min-width: 0;
+    gap: 28px;
+    align-items: center;
+}
+
+.auth .t-brand {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.auth__card {
+    width: 460px;
+    max-width: 100%;
+    background: var(--card);
+    border: var(--hairline);
+    padding: var(--s8);
+    gap: var(--s6);
+}
+
+/* The heading and its one-line summary. */
+.auth__card > .stack:first-child {
+    gap: 6px;
+}
+
+/* The alert border is red; the approved screens draw its icon to match. */
+.auth__card .alert--error > svg {
+    color: var(--error);
+}
+
+.auth__card .alert .stack {
+    gap: 2px;
+}
+
+/* "Already have an account? Log in" */
+.auth__card > p:last-child {
+    text-align: center;
+}
+
+/* ---------- result (payment) ---------- */
+.result {
+    width: 600px;
+    max-width: 100%;
+    background: var(--card);
+    border: var(--hairline);
+    padding: var(--s9);
+    text-align: center;
+}
+
+.result__actions {
+    display: flex;
+    gap: var(--s3);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.result__icon {
+    width: 64px;
+    height: 64px;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+
+/* Small screens: safety net only. The dashboard sidebar becomes a band. */
+@media (max-width: 860px) {
+    .side {
+        width: 100%;
+        border-right: 0;
+        border-bottom: var(--hairline);
+    }
+}
