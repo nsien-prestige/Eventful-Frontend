@@ -1,102 +1,84 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap');
+/* Toast — same markup and classes as before, restyled to the
+   Broadsheet design: paper card, hairline, square corners, a
+   signal colour on the leading edge. */
 
 .notify {
     position: fixed;
     bottom: 28px;
     right: 28px;
     left: auto;
-    width: auto;
     min-width: 280px;
     max-width: 380px;
-    padding: 14px 18px;
-    border-radius: 14px;
-    font-family: 'Sora', sans-serif;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: #eef2fa;
-    z-index: 99999;
+    padding: var(--s4);
+    background: var(--card);
+    border: var(--hairline);
+    border-left: 3px solid var(--ink-700);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 26px;
+    z-index: var(--z-toast);
     display: flex;
     align-items: center;
     gap: 10px;
-    animation: notify-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(12px);
-    border: 1px solid;
+    box-shadow: 6px 6px 0 rgba(20, 17, 14, 0.12);
+    animation: notify-in 0.24s ease forwards;
 }
 
-/* Success — acid yellow system */
+.notify::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: currentColor;
+}
+
 .notify.success {
-    background: rgba(200, 240, 74, 0.1);
-    border-color: rgba(200, 240, 74, 0.28);
-    color: #c8f04a;
+    border-left-color: var(--success);
+    color: var(--success);
 }
 
-.notify.success::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #c8f04a;
-    flex-shrink: 0;
-    box-shadow: 0 0 0 3px rgba(200, 240, 74, 0.2);
-    animation: notify-dot-pulse 1.5s ease-in-out infinite;
-}
-
-/* Error — rose system */
 .notify.error {
-    background: rgba(240, 98, 146, 0.1);
-    border-color: rgba(240, 98, 146, 0.28);
-    color: #f06292;
+    border-left-color: var(--error);
+    color: var(--error);
 }
 
-.notify.error::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #f06292;
-    flex-shrink: 0;
-    box-shadow: 0 0 0 3px rgba(240, 98, 146, 0.2);
+.notify.info {
+    border-left-color: var(--ink-700);
+    color: var(--ink-700);
 }
 
 .notify.hide {
-    animation: notify-out 0.35s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    animation: notify-out 0.2s ease forwards;
 }
 
 @keyframes notify-in {
     from {
         opacity: 0;
-        transform: translateX(48px) scale(0.95);
+        transform: translateX(16px);
     }
     to {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateX(0);
     }
 }
 
 @keyframes notify-out {
     from {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateX(0);
     }
     to {
         opacity: 0;
-        transform: translateX(48px) scale(0.95);
+        transform: translateX(16px);
     }
 }
 
-@keyframes notify-dot-pulse {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(200, 240, 74, 0.2); }
-    50%       { box-shadow: 0 0 0 6px rgba(200, 240, 74, 0); }
-}
-
-/* Mobile */
 @media (max-width: 480px) {
     .notify {
         bottom: 16px;
         right: 16px;
         left: 16px;
+        min-width: 0;
         max-width: none;
-        width: auto;
     }
 }

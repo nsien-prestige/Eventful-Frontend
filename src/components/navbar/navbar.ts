@@ -1,197 +1,158 @@
 import "./navbar.css";
 import { navigate } from "../../router";
-import { getCurrentUserProfile, isCreator, isLoggedIn, logout } from "../../utils/auth";
+import { getCurrentUserProfile, isCreator, isTokenValid, logout } from "../../utils/auth";
+import { escapeHtml } from "../../utils/escapeHtml";
+
+// The navbar re-renders on every route change. Its document-level listeners
+// are torn down here so they don't pile up across navigations.
+let documentListeners: AbortController | null = null;
+
+/** The router calls this on routes that render no navbar. */
+export function teardownNavbar() {
+    documentListeners?.abort();
+    documentListeners = null;
+}
 
 export function renderNavbar(root: HTMLElement) {
-    const existing = document.querySelector(".app-navbar");
-    if (existing) existing.remove();
+    teardownNavbar();
+    documentListeners = new AbortController();
 
     const nav = document.createElement("header");
     const path = window.location.pathname;
-    const isHome = path === "/";
-    const isDashboard = path === "/dashboard";
-    const isExplore = path === "/explore";
-    const isCreateLanding = path === "/create";
-    const isEventDetail = path.startsWith("/event/");
-    const isMyEvents = path === "/my-events";
 
-    let navbarVariant = "standard-navbar";
-    if (isHome) navbarVariant = "home-navbar";
-    else if (isDashboard) navbarVariant = "dashboard-navbar";
-    else if (isExplore) navbarVariant = "explore-navbar";
-    else if (isCreateLanding) navbarVariant = "create-navbar";
-    else if (isEventDetail) navbarVariant = "event-navbar";
-    else if (isMyEvents) navbarVariant = "my-events-navbar";
-
-    nav.className = `app-navbar ${navbarVariant}`;
-    nav.innerHTML = isHome ? renderHomeNavbar() : renderStandardNavbar(path);
+    nav.className = "nav";
+    nav.innerHTML = isTokenValid() ? renderLoggedInNavbar(path) : renderLoggedOutNavbar(path);
 
     root.appendChild(nav);
 
-    setupLogoNavigation();
-    setupRouteLinks();
-    setupProfileMenu();
+    setupProfileMenu(documentListeners.signal);
     setupLogout();
-
-    if (isHome) {
-        setupSectionScroll();
-    }
 }
 
-function renderHomeNavbar() {
-    const loggedIn = isLoggedIn();
-    const profile = getCurrentUserProfile();
-    const dashboardTarget = loggedIn ? "/dashboard" : "/login";
-
+function renderBrand() {
     return `
-        <div class="nav-shell home-shell">
-            <button class="brand-lockup" id="logo-btn" type="button">
-                <span class="brand-mark">
-                    ${renderBrandMark()}
-                </span>
-                <span class="brand-copy">
-                    <strong>Eventful</strong>
-                </span>
-            </button>
+        <a class="brand t-brand" href="/" aria-label="Eventful home">
+            <span>Event</span><span class="c-accent">ful</span>
+        </a>
+    `;
+}
 
-            <nav class="nav-links home-links home-nav-main" aria-label="Primary">
-                <button class="nav-link active" type="button" data-route="/">Home</button>
-                <button class="nav-link" type="button" data-scroll-target="home-features">Why Eventful</button>
-                <button class="nav-link" type="button" data-scroll-target="home-discover">Discover</button>
-                <button class="nav-link" type="button" data-route="${dashboardTarget}">Dashboard</button>
+/** `/create` also owns `/create/new`, and the brand owns `/`. */
+function isActive(route: string, path: string) {
+    return path === route || (route !== "/" && path.startsWith(`${route}/`));
+}
+
+function navLink(label: string, route: string, path: string) {
+    const active = isActive(route, path) ? " nav__link--active" : "";
+    const current = active ? ' aria-current="page"' : "";
+    return `<a class="nav__link t-nav${active}" href="${route}"${current}>${label}</a>`;
+}
+
+function renderLoggedOutNavbar(path: string) {
+    return `
+        <div class="nav__inner">
+            ${renderBrand()}
+
+            <nav class="nav__links" aria-label="Primary">
+                ${navLink("Home", "/", path)}
+                ${navLink("Explore", "/explore", path)}
+                ${navLink("For creators", "/create", path)}
             </nav>
 
-            <div class="nav-actions home-actions home-cta-actions">
-                <button class="nav-action ghost-btn home-explore-btn" type="button" data-route="/explore">
-                    Explore
-                </button>
-
-                <button class="nav-action dashboard-btn home-create-btn" type="button" data-route="/create">
-                    Create event
-                </button>
-
-                ${loggedIn ? `
-                    <div class="profile-wrap">
-                        <button class="profile-trigger" id="profileTrigger" type="button">
-                            <span class="profile-avatar">${profile?.initials || "EU"}</span>
-                            <span class="profile-text">${profile?.displayName || "Eventful User"}</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="profile-chevron">
-                                <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2"/>
-                            </svg>
-                        </button>
-                        <div class="profile-menu" id="profileMenu">
-                            <button class="profile-menu-item logout-btn" id="logoutBtn" type="button">Logout</button>
-                        </div>
-                    </div>
-                ` : `
-                    <button class="nav-action ghost-btn" type="button" data-route="/login">Log in</button>
-                `}
+            <div class="nav__actions">
+                <a class="t-nav nav__login" href="/login">Log in</a>
+                <a class="btn" href="/create">Create event</a>
             </div>
         </div>
     `;
 }
 
-function renderStandardNavbar(path: string) {
-    const loggedIn = isLoggedIn();
-    const creator = isCreator();
+function renderLoggedInNavbar(path: string) {
     const profile = getCurrentUserProfile();
-    const dashboardTarget = loggedIn ? "/dashboard" : "/login";
+    const displayName = escapeHtml(profile?.displayName || "Eventful User");
+    const initials = escapeHtml(profile?.initials || "EU");
+    const email = escapeHtml(profile?.email || "");
 
     return `
-        <div class="nav-shell standard-shell">
-            <button class="brand-lockup compact" id="logo-btn" type="button">
-                <span class="brand-mark">
-                    ${renderBrandMark()}
-                </span>
-                <span class="brand-copy">
-                    <strong>Eventful</strong>
-                </span>
-            </button>
+        <div class="nav__inner">
+            ${renderBrand()}
 
-            <nav class="nav-links standard-links">
-                <button class="nav-link ${path === "/" ? "active" : ""}" type="button" data-route="/">Home</button>
-                <button class="nav-link ${path === "/explore" ? "active" : ""}" type="button" data-route="/explore">Explore</button>
-                <button class="nav-link ${path === "/dashboard" ? "active" : ""}" type="button" data-route="${dashboardTarget}">Dashboard</button>
-                <button class="nav-link ${path === "/create" ? "active" : ""}" type="button" data-route="/create">Create</button>
-                ${loggedIn && creator ? `
-                    <button class="nav-link ${path === "/my-events" ? "active" : ""}" type="button" data-route="/my-events">My events</button>
-                ` : ""}
+            <nav class="nav__links" aria-label="Primary">
+                ${navLink("Explore", "/explore", path)}
+                ${isCreator() ? navLink("My events", "/my-events", path) : ""}
+                ${isCreator() ? navLink("Dashboard", "/dashboard", path) : ""}
+                ${navLink("Create", "/create", path)}
             </nav>
 
-            <div class="nav-actions">
-                ${loggedIn ? `
-                    <div class="profile-wrap">
-                        <button class="profile-trigger compact" id="profileTrigger" type="button">
-                            <span class="profile-avatar">${profile?.initials || "EU"}</span>
-                            <span class="profile-text">${profile?.displayName || "Eventful User"}</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="profile-chevron">
-                                <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2"/>
-                            </svg>
-                        </button>
-                        <div class="profile-menu right" id="profileMenu">
-                            <button class="profile-menu-item logout-btn" id="logoutBtn" type="button">Logout</button>
+            <div class="nav__actions">
+                <div class="profile-wrap">
+                    <button
+                        class="profile-trigger"
+                        id="profileTrigger"
+                        type="button"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                    >
+                        <span class="avatar">${initials}</span>
+                        <span class="profile-text t-nav">${displayName}</span>
+                        <svg class="profile-chevron" width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                            <path d="M1 1.5 6 6.5l5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+
+                    <nav class="profile-menu menu" id="profileMenu" aria-label="Account">
+                        <div class="profile-menu__head">
+                            <p class="t-h4">${displayName}</p>
+                            ${email ? `<p class="t-sm c-muted">${email}</p>` : ""}
                         </div>
-                    </div>
-                ` : `
-                    <button class="nav-action ghost-btn" type="button" data-route="/login">Log in</button>
-                `}
+                        <button class="menu__item menu__item--danger" id="logoutBtn" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M15 17l5-5-5-5M20 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 20H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            Logout
+                        </button>
+                    </nav>
+                </div>
             </div>
         </div>
     `;
 }
 
-function setupLogoNavigation() {
-    document.getElementById("logo-btn")?.addEventListener("click", () => navigate("/"));
-}
-
-function renderBrandMark() {
-    return `
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 8.5C6 6.01472 8.01472 4 10.5 4H14.25C17.9779 4 21 7.02208 21 10.75V11.5C21 16.1944 17.1944 20 12.5 20H10.5C8.01472 20 6 17.9853 6 15.5V8.5Z" fill="currentColor" opacity="0.12"/>
-            <path d="M7 8.75C7 6.67893 8.67893 5 10.75 5H13.75C17.2018 5 20 7.79822 20 11.25C20 14.7018 17.2018 17.5 13.75 17.5H11.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M10.75 9.25H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M10.75 12.1H15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M10.75 14.95H13.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M4.75 15.75L7.1 18.1L11.25 13.95" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-    `;
-}
-
-function setupRouteLinks() {
-    document.querySelectorAll<HTMLElement>("[data-route]").forEach((element) => {
-        element.addEventListener("click", () => {
-            const route = element.getAttribute("data-route");
-            if (route) navigate(route);
-        });
-    });
-}
-
-function setupSectionScroll() {
-    document.querySelectorAll<HTMLElement>("[data-scroll-target]").forEach((element) => {
-        element.addEventListener("click", () => {
-            const targetId = element.getAttribute("data-scroll-target");
-            if (!targetId) return;
-
-            const target = document.getElementById(targetId);
-            if (!target) return;
-
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-    });
-}
-
-function setupProfileMenu() {
+function setupProfileMenu(signal: AbortSignal) {
     const trigger = document.getElementById("profileTrigger");
     const menu = document.getElementById("profileMenu");
     if (!trigger || !menu) return;
 
+    const wrap = trigger.closest(".profile-wrap")!;
+
+    const setOpen = (open: boolean) => {
+        menu.classList.toggle("show", open);
+        trigger.setAttribute("aria-expanded", String(open));
+    };
+
     trigger.addEventListener("click", (event) => {
         event.stopPropagation();
-        menu.classList.toggle("show");
+        setOpen(!menu.classList.contains("show"));
     });
 
-    document.addEventListener("click", () => {
-        menu.classList.remove("show");
+    document.addEventListener("click", () => setOpen(false), { signal });
+
+    document.addEventListener(
+        "keydown",
+        (event) => {
+            if (event.key !== "Escape" || !menu.classList.contains("show")) return;
+
+            setOpen(false);
+            trigger.focus();
+        },
+        { signal }
+    );
+
+    // Tabbing out of the menu closes it, the same as clicking away.
+    wrap.addEventListener("focusout", (event) => {
+        const next = (event as FocusEvent).relatedTarget as Node | null;
+        if (!next || !wrap.contains(next)) setOpen(false);
     });
 }
 

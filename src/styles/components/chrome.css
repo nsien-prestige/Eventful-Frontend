@@ -1,0 +1,155 @@
+/* The shared chrome: navbar and footer shells.
+   These stay in the global sheet, not beside their components, because a
+   component's own CSS is imported through the module graph and would land
+   after some page CSS. The chrome has to load before every page.
+   The parts that are only the component's own live in
+   components/navbar/navbar.css and components/footer/footer.css. */
+
+/* The mount point is what sticks, not .nav inside it: a sticky element can
+   only move within its parent's box, and #navbar is exactly the nav's height,
+   so sticking .nav itself does nothing. */
+#navbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+}
+
+.nav {
+    border-bottom: var(--hairline);
+    background: var(--paper);
+}
+
+.nav__inner {
+    max-width: var(--shell-max);
+    margin: 0 auto;
+    padding: var(--s5) var(--shell-pad);
+    display: flex;
+    align-items: center;
+    gap: var(--s8);
+}
+
+.brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.brand span:last-child {
+    color: var(--accent);
+}
+
+.nav__links {
+    display: flex;
+    gap: var(--s7);
+    margin-left: var(--s2);
+}
+
+.nav__link {
+    color: var(--ink-700);
+    text-decoration: none;
+}
+
+.nav__login {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.nav__login:hover {
+    color: var(--accent);
+}
+
+.nav__link:hover {
+    color: var(--ink);
+}
+
+.nav__link--active {
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 3px;
+}
+
+.nav__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+}
+
+.foot {
+    background: var(--paper-1);
+    border-top: var(--hairline);
+    padding: var(--s9) 0 var(--s7);
+}
+
+.foot__cols {
+    display: flex;
+    gap: var(--s8);
+    flex-wrap: wrap;
+}
+
+.foot__col {
+    flex: 1 1 160px;
+}
+
+.foot__col h4 {
+    font-family: var(--font-text);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    margin: 0 0 14px;
+}
+
+.foot__col li {
+    margin-bottom: 10px;
+}
+
+.foot__col a {
+    color: var(--ink-700);
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.foot__col a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.foot__base {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s4);
+    flex-wrap: wrap;
+    margin-top: 46px;
+    padding-top: 18px;
+    border-top: var(--hairline);
+    font-size: 14px;
+    color: var(--ink-600);
+}
+
+
+/* ---------- small screens: safety net only ----------
+   The approved design is desktop-first; mobile comes later.
+   These rules stop shared components forcing sideways scroll. */
+@media (max-width: 860px) {
+    .nav__inner {
+        flex-wrap: wrap;
+        gap: var(--s4);
+    }
+
+    .nav__links {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        gap: var(--s5);
+        overflow-x: auto;
+    }
+
+    .nav__actions {
+        gap: var(--s3);
+    }
+}

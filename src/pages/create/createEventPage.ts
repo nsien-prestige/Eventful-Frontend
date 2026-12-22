@@ -1,184 +1,142 @@
-/// <reference types="google.maps" />
 import "./createEventPage.css";
+
 import { initDatePickers } from "../../components/date-picker/DatePicker";
-
-import { getTitleData, renderTitleSection, setupTitleSection }         from "./utils/titleSection";
-import { renderDateSection, setupDateSection,
-         restoreDateHeader, 
-         getDateData}                             from "./utils/dateSection";
-import { setupImageUpload }                              from "./utils/imageUpload";
-import { setupCollapsible }                              from "./utils/collapsible";
-import { loadGoogleMaps }                                from "./utils/googleMaps";
-import { initSectionProgress }                           from "./utils/sectionProgress";
-import { setupAddSectionLogic }                          from "./utils/addSections";
-
 import { createEvent } from "../../api/createEvent.api";
 import { showMessage } from "../../components/notify/notify";
 import { navigate } from "../../router";
-import { highlightInvalidFields, showValidationErrors, validateEventForm } from "../../utils/validation";
 import { requireAuth } from "../../utils/auth";
+import { validateEventForm } from "../../utils/validation";
 
-export { getAgendaData }  from "./utils/agendaSection";
-export { getTitleData }   from "./utils/titleSection";
-export { getImageData }   from "./utils/imageUpload";
-export { getDateData } from "./utils/dateSection"
-export { getPricingData } from "./utils/pricingSection";
+import { renderImageSection, setupImageSection } from "./form/imageSection";
+import { getTitleData, renderBasicInfoSection, setupBasicInfoSection } from "./form/basicInfoSection";
+import {
+    adoptDatePicker,
+    getDateData,
+    renderDateLocationSection,
+    setupDateLocationSection,
+    startForPastCheck,
+} from "./form/dateLocationSection";
+import { validateAgenda } from "./form/agendaSection";
+import { validatePricing } from "./form/pricingSection";
+import { renderOptionalSections, setupOptionalSections } from "./form/optionalSections";
+import { renderProgressRail, updateProgress } from "./form/progressRail";
+import { setupVenueLookup, teardownVenueLookup } from "./form/maps";
+import { describeFields } from "./form/fields";
+import { clearErrors, showErrors } from "./form/errors";
+
+export { getImageData } from "./form/imageSection";
+export { getTitleData } from "./form/basicInfoSection";
+export { getDateData } from "./form/dateLocationSection";
+export { getAgendaData } from "./form/agendaSection";
+export { getPricingData } from "./form/pricingSection";
 
 export function renderCreateEventPage(): void {
-    const app = document.getElementById("app")!;
+    // flatpickr and Places both park their popups on <body>, which the router
+    // never clears, so last visit's are still there. The router has no per-page
+    // teardown hook, so clear them on the way in.
+    teardownVenueLookup();
+    document.querySelectorAll(".flatpickr-calendar").forEach((el) => el.remove());
 
-    app.innerHTML = `
-        <div class="create-page" id="createPageRoot">
-            <!-- IMAGE SECTION -->
-            <div class="section-card">
-                <h2>Event Image</h2>
-                <p class="section-subtext">
-                    Upload a high-quality banner to grab attention.
-                    Recommended size: 1200 x 600.
-                </p>
-
-                <div class="upload-area" id="uploadArea">
-                    <input type="file" id="imageInput" accept="image/*" hidden />
-
-                    <div class="upload-content" id="uploadContent">
-                        <div class="upload-icon">📷</div>
-                        <p><strong>Click to upload</strong> or drag and drop</p>
-                        <span>PNG, JPG up to 5MB</span>
-                    </div>
-
-                    <img id="imagePreview" class="image-preview hidden" />
-                </div>
+    document.getElementById("app")!.innerHTML = `
+        <section class="shell create-page" id="createPageRoot">
+            <div class="stack" style="gap:var(--s3);margin-bottom:var(--s7)">
+                <span class="t-eyebrow c-accent">New event</span>
+                <h1 class="t-h2">Create an event</h1>
+                <p class="t-body c-second">Fields marked <span class="req">*</span> are needed before you can create the event.</p>
             </div>
 
-            <!-- BASIC INFO SECTION -->
-            ${renderTitleSection()}
+            <div class="row ce-layout" style="gap:var(--s7);align-items:flex-start">
+                <form class="grow stack" style="gap:var(--s6)" id="ce-form" novalidate>
+                    <div class="alert alert--error" id="ce-summary" role="alert" hidden></div>
 
-            <!-- DATE & LOCATION SECTION -->
-            ${renderDateSection()}
+                    ${renderImageSection()}
+                    ${renderBasicInfoSection()}
+                    ${renderDateLocationSection()}
+                    ${renderOptionalSections()}
 
-            <!-- DYNAMIC SECTIONS (agenda, pricing, etc.) -->
-            <div id="dynamicSections"></div>
-
-            <!-- ADD MORE SECTIONS BLOCK -->
-            <div class="section-card add-sections-block" id="addSectionsBlock">
-                <h2>Add more sections to your event page</h2>
-                <p class="section-subtext">
-                    Make your event stand out even more. These sections help attendees
-                    find information easily and boost ticket sales.
-                </p>
-
-                <div id="addAgendaItem" class="add-section-item">
-                    <div class="add-section-left">
-                        <div class="add-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#3A3247" viewBox="0 0 24 24">
-                                <path d="M16 10h2V6h-2V4h-2v2H8V4H6v2H4v13h7.5v-2H6v-7zm4.5 1.5H13v1.667h7.5zM13 14.416h7.5v1.667H13v-1.666Zm7.5 2.918H13V19h7.5z" clip-rule="evenodd"></path>
-                            </svg>
-                        </div>
-                        <div><div class="add-title-row"><h3>Agenda</h3></div></div>
+                    <div class="stack" style="gap:var(--s3);align-items:flex-start">
+                        <button class="btn btn--lg" type="submit" id="ce-submit">
+                            <span>Create event</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <p class="t-sm c-muted">Your event will be saved as a draft and you can publish it later.</p>
                     </div>
-                    <button class="add-btn" id="addAgendaBtn">Add</button>
-                </div>
+                </form>
 
-                <div class="divider" id="addDivider"></div>
-
-                <div id="addPricingItem" class="add-section-item">
-                    <div class="add-section-left">
-                        <div class="add-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
-                            </svg>
-                        </div>
-                        <div><div class="add-title-row"><h3>Pricing</h3></div></div>
-                    </div>
-                    <button class="add-btn" id="addPricingBtn">Add</button>
-                </div>
+                ${renderProgressRail()}
             </div>
-
-            <!-- CREATE EVENT BUTTON -->
-            <div class="create-button-section">
-                <div class="create-button-container">
-                    <button type="submit" class="create-event-btn" id="createEventBtn">
-                        <span class="create-btn-text">Create Event</span>
-                        <svg class="create-btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                        </svg>
-                    </button>
-                    <p class="create-button-help">
-                        Your event will be saved as a draft and you can publish it later.
-                    </p>
-                </div>
-            </div>
-        </div>
+        </section>
     `;
 
-    setupImageUpload();
-    setupTitleSection();
-    setupDateSection();  
+    setupImageSection(updateProgress);
+    setupBasicInfoSection(updateProgress);
+    setupDateLocationSection(updateProgress);
+    setupOptionalSections(updateProgress);
 
-    setupCollapsible("titleHeader", "titleContent", "titleToggle", "titleSubtext");
+    initDatePickers();
+    adoptDatePicker();
+    setupVenueLookup();
 
-    setupCollapsible("dateHeader", "dateContent", "dateToggle", "dateSubtext", restoreDateHeader);
-
-    initDatePickers();  
-    loadGoogleMaps();
-    initSectionProgress();
-    setupAddSectionLogic();
-    setupCreateButton(); 
+    describeFields(document);
+    updateProgress();
+    setupSubmit();
 }
 
+function setupSubmit(): void {
+    const form = document.getElementById("ce-form") as HTMLFormElement;
+    const button = document.getElementById("ce-submit") as HTMLButtonElement;
 
-function setupCreateButton(): void {
-    const createBtn = document.getElementById("createEventBtn");
-    
-    if (!createBtn) return;
-    
-    createBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        
-        if (!requireAuth()) {
-            return; // Will redirect to login
-        }
- 
-        const titleData = getTitleData();
-        const dateData = getDateData();
- 
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!requireAuth()) return;
+
+        const title = getTitleData();
+        const date = getDateData();
+
         const validation = validateEventForm({
-            title: titleData.title,
-            summary: titleData.summary,
-            description: titleData.description,
-            organizer: titleData.organizer,
-            category: titleData.category,
-            date: dateData.date,
-            endDate: dateData.endDate,
-            venueAddress: dateData.venueAddress,
-            meetingLink: dateData.meetingLink,
-            locationType: dateData.locationType,
+            title: title.title,
+            summary: title.summary,
+            description: title.description,
+            organizer: title.organizer,
+            category: title.category,
+            // Not date.date: an all-day event has not passed until the day has.
+            date: startForPastCheck(),
+            endDate: date.endDate,
+            venueAddress: date.venueAddress,
+            meetingLink: date.meetingLink,
+            locationType: date.locationType,
         });
- 
-        if (!validation.isValid) {
-            showValidationErrors(validation.errors);
-            highlightInvalidFields(validation.errors);
+
+        // The agenda and ticket rows are built as the organizer adds them, so
+        // validateEventForm cannot see them; each section checks its own.
+        const errors = [...validation.errors, ...validateAgenda(), ...validatePricing()];
+
+        if (errors.length > 0) {
+            showErrors(errors);
             return;
         }
-        
-        createBtn.classList.add("loading");
-        createBtn.setAttribute("disabled", "true");
-        
+
+        clearErrors();
+        button.disabled = true;
+
         try {
             const result = await createEvent();
-            
-            showMessage("Event created successfully! 🎉", "success");
-            
-            setTimeout(() => {
-                navigate(`/event/${result.event.publicId}`);
-            }, 1000);
-            
-        } catch (error: any) {
-            console.error("Create event error:", error);
-            showMessage(error.message || "Failed to create event", "error");
-            
-            createBtn.classList.remove("loading");
-            createBtn.removeAttribute("disabled");
+
+            // A first event promotes the account to CREATOR and reissues the JWT.
+            // Without storing it, /my-events and /dashboard 403 until a re-login.
+            if (result?.token) localStorage.setItem("token", result.token);
+
+            showMessage("Event created. It is saved as a draft.", "success");
+
+            // Straight away: the toast sits on document.body and outlives the
+            // route change, and a delay would yank back a user who moved on.
+            // The API has returned the event both nested and flat; take either.
+            const publicId = result?.event?.publicId ?? result?.publicId;
+            navigate(publicId ? `/event/${publicId}` : "/my-events");
+        } catch (error) {
+            showMessage(error instanceof Error ? error.message : "Failed to create event", "error");
+            button.disabled = false;
         }
     });
 }

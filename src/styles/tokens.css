@@ -1,0 +1,87 @@
+/* ============================================================
+   Eventful — design tokens
+   The approved "Broadsheet" palette: paper, ink, one vermilion
+   accent, hairlines, square corners.
+   Every value here comes from the approved design.
+   ============================================================ */
+
+:root {
+    /* paper + ink */
+    --paper: #f7f4ed;
+    --paper-1: #efeae0;
+    --paper-2: #e5dfd2;
+    --card: #fdfbf7;
+    --ink: #14110e;
+    --ink-700: #4a443c;
+    --ink-600: #6b6459;
+    --rule: #d5cec1;
+    --rule-2: #b3ab9b;
+
+    /* accent */
+    --accent: #a62b1a;
+    --accent-700: #7d2013;
+    --accent-200: #f0a08c;
+
+    /* dark surface */
+    --dark: #1d1915;
+    --dark-raised: #241f1a;
+    --dark-line: #35302a;
+    --dark-text: #e6e0d6;
+    --dark-muted: #c4bcae;
+
+    /* signals — deliberately not the accent */
+    --error: #8c2015;
+    --error-700: #6e180f;
+    --success: #1f6b4a;
+    --warning: #8a5a12;
+
+    /* space */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 20px;
+    --s6: 24px;
+    --s7: 32px;
+    --s8: 40px;
+    --s9: 48px;
+    --s10: 56px;
+    --s11: 64px;
+    --s12: 80px;
+    --s13: 96px;
+
+    /* type families */
+    --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+    --font-text: "DM Sans Variable", "DM Sans", "Helvetica Neue", Arial, sans-serif;
+
+    /* borders — the design uses hairlines and square corners only */
+    --hairline: 1px solid var(--rule);
+    --hairline-strong: 1px solid var(--rule-2);
+    --border-ink: 1px solid var(--ink);
+    --radius: 0;
+
+    /* focus */
+    --focus-ring: 2px solid var(--accent);
+    --focus-offset: 3px;
+
+    /* layout */
+    --shell-max: 1440px;
+    --shell-pad: 80px;
+    --z-nav: 1200;
+    --z-overlay: 1400;
+    --z-toast: 1600;
+}
+
+/* Shell padding shrinks so nothing scrolls sideways on small screens.
+   The design itself is desktop-only for now; this is the safety net. */
+@media (max-width: 1100px) {
+    :root {
+        --shell-pad: 40px;
+    }
+}
+
+@media (max-width: 560px) {
+    :root {
+        --shell-pad: 20px;
+    }
+}

@@ -1,0 +1,43 @@
+/* Time drop-down for the create-event form. The .timepick box itself is a
+   shared component; this only positions it and lets it scroll. */
+
+/* The panel hangs off the control, not the whole field, so it opens directly
+   under the input rather than under the help and error text. */
+.create-page .field__control.timefield {
+    position: relative;
+}
+
+.create-page .timefield__panel {
+    position: absolute;
+    top: calc(100% + var(--s2));
+    left: 0;
+    z-index: var(--z-overlay);
+    width: 160px;
+    max-height: 184px;
+    overflow-y: auto;
+}
+
+.create-page .timepick__opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+}
+
+.create-page .timepick__opt:hover,
+.create-page .timepick__opt--active {
+    background: var(--paper-1);
+}
+
+.create-page .timepick__opt--on,
+.create-page .timepick__opt--on:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.create-page .timefield input {
+    cursor: pointer;
+}
