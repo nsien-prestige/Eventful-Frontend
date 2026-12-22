@@ -1,0 +1,42 @@
+/* The upcoming-events grid and its loading, empty and error states. */
+
+.home__upcomingHead {
+    gap: var(--s7);
+    margin-bottom: var(--s8);
+}
+
+.home__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s7);
+}
+
+/* The empty and error states replace the whole grid, not one cell. */
+.home__wide {
+    grid-column: 1 / -1;
+}
+
+.home__skelBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s5);
+}
+
+@media (max-width: 1000px) {
+    .home__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 820px) {
+    .home__upcomingHead {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s4);
+    }
+
+    .home__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1,0 +1,83 @@
+/* ============================================================
+   Eventful — shared components
+   Apply these classes from any page. Page-specific CSS lives
+   beside the page; nothing here belongs to one page alone.
+
+   WHERE THINGS ARE
+
+   chrome.css        .nav .nav__inner .nav__links .nav__link --active
+                     .nav__actions .brand
+                     .foot .foot__cols .foot__col .foot__base
+   buttons.css       .btn --outline --inverse --danger --quiet
+                       --lg --xs --block, [disabled]
+                     .link  .iconbtn
+   fields.css        .field .field__label .field__control (--hover --focus)
+                     .field__help .field--error .field__error
+                     .select .textarea .placeholder .req
+                     .control (--focus --active) .control__label .control__value
+   cards.css         .ecard .ecard__art .ecard__body .ecard__cat .ecard__title
+                     .ecard__meta .ecard__foot .ecard__price
+                     .ecard__art-top .ecard__save --on, .badge--onart
+                     .ecard__creator .ecard__cap .ecard__cap-row
+                     .table .tablewrap (.num .strong)
+                     .stat .stat__value .stat__label .stat__sub
+                     .meter .meter__legend .meter__track .meter__fill
+                     .pager .pager__btn --active --off
+   feedback.css      .badge --published --draft --ended --cancelled
+                       --sold --almost --free --today --onart
+                     .tab --active, .tab__count
+                     .chip --active --set
+                     .alert --error --success --info
+                     .empty
+                     .skel .skel__line .skel__art
+                     .spinner --lg --inverse
+   overlays.css      .panel --paper
+                     .scrim .modal .modal__head
+                     .menu .menu__item --danger --off, .menu__soon
+   controls.css      .toggle --on, .toggle__knob
+                     .qty .qty__value
+                     .avatar --sm
+   page-shells.css   .side .side__link --active
+                     .formcard .formcard__head .upload
+                     .timepick .timepick__opt --on
+                     .daygrid (.head .on)
+                     .auth .auth__card
+                     .result .result__icon .result__actions
+
+   IN ../base.css — used in nearly every page's markup
+
+   Scaffold          .page  .shell  .section --subtle --dark
+                     .rule --heavy --dark
+   Layout            .stack .row --wrap  .between .center .end .grow
+                     .iconrow  .visually-hidden
+   Type scale        .t-hero .t-h2 .t-h3 .t-h4 .t-stat .t-price .t-numeral
+                     .t-brand .t-lg .t-body .t-sm
+                     .t-eyebrow .t-field .t-btn .t-nav .t-meta .t-table
+   Colour            .c-muted .c-second .c-accent .c-error .c-success
+                     .c-warning .c-inverse .c-inverse-muted .c-accent-inverse
+
+   .grow is flex:1 1 0 with min-width:0, so it can be squeezed below its own
+   content. That is what it is for, on text that should truncate. Never put it
+   on a button: buttons sharing a row want flex:1 1 auto and
+   min-width:max-content, as .ed-ticket__action does, so they wrap instead of
+   spilling their icon.
+
+   Navigation: write `<a href="/explore">`, or `<button data-route="/explore">`
+   where an anchor will not do, and `data-scroll-target="section-id"` to scroll.
+   utils/navigation.ts handles all three from one delegated listener, so no
+   page needs to wire clicks itself.
+
+   Reduced motion: base.css disables every animation, so .spinner stops
+   turning. A page that shows nothing but a spinner needs a text fallback.
+
+   Tokens, including --z-nav / --z-overlay / --z-toast, are in ../tokens.css.
+   ============================================================ */
+
+@import "./chrome.css";
+@import "./buttons.css";
+@import "./fields.css";
+@import "./cards.css";
+@import "./feedback.css";
+@import "./overlays.css";
+@import "./controls.css";
+@import "./page-shells.css";

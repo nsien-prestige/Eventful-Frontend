@@ -1,0 +1,107 @@
+/* Panels, the modal scrim and dropdown menus. */
+
+.panel {
+    background: var(--card);
+    border: var(--hairline);
+    padding: var(--s6);
+    color: var(--ink);
+}
+
+.panel--paper {
+    background: var(--paper);
+}
+
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: rgba(20, 17, 14, 0.62);
+    display: flex;
+    /* flex-start, not center: a dialog taller than the viewport would have its
+       top cut off and unreachable. margin:auto on .modal still centres it when
+       it fits. */
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--s5);
+    overflow-y: auto;
+}
+
+.modal {
+    width: 520px;
+    max-width: 100%;
+    margin: auto 0;
+    background: var(--paper);
+    border: var(--border-ink);
+    padding: 28px;
+}
+
+.modal__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s4);
+}
+
+/* ---------- dropdown menus (row menu, profile menu) ---------- */
+.menu {
+    background: var(--card);
+    border: var(--border-ink);
+    min-width: 220px;
+    box-shadow: 6px 6px 0 rgba(20, 17, 14, 0.12);
+}
+
+.menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 15px;
+    text-align: left;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: var(--hairline);
+    background: none;
+    cursor: pointer;
+}
+
+.menu__item:last-child {
+    border-bottom: 0;
+}
+
+.menu__item:hover {
+    background: var(--paper-1);
+}
+
+.menu__item svg {
+    flex: none;
+    color: var(--ink-600);
+}
+
+.menu__item--danger {
+    color: var(--error);
+}
+
+.menu__item--danger svg {
+    color: var(--error);
+}
+
+.menu__item--off {
+    color: var(--ink-600);
+    cursor: default;
+}
+
+.menu__item--off:hover {
+    background: transparent;
+}
+
+.menu__soon {
+    margin-left: auto;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    border: var(--hairline-strong);
+    padding: 2px 6px;
+}
+

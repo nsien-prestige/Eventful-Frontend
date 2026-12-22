@@ -1,0 +1,209 @@
+/* Status badges, tabs, chips, alerts, empty states and loading. */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 4px var(--s2);
+    border: 1px solid currentColor;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.badge--published,
+.badge--free {
+    color: var(--success);
+}
+
+.badge--draft,
+.badge--ended {
+    color: var(--ink-600);
+}
+
+.badge--cancelled,
+.badge--sold {
+    color: var(--error);
+}
+
+.badge--almost {
+    color: var(--warning);
+}
+
+.badge--today {
+    color: var(--accent);
+}
+
+.badge--onart {
+    background: var(--paper);
+    border-color: var(--paper);
+}
+
+/* ---------- filter tab ---------- */
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s3) var(--s4) var(--s3) 0;
+    border-bottom: var(--hairline);
+    color: var(--ink-600);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: none;
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: var(--ink);
+}
+
+.tab--active {
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink);
+}
+
+.tab--active .tab__count {
+    color: var(--accent);
+}
+
+.tab__count {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--ink-600);
+}
+
+/* ---------- chips ---------- */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--s2) var(--s3);
+    border: var(--hairline-strong);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-700);
+    min-height: 36px;
+    background: none;
+    cursor: pointer;
+}
+
+.chip:hover:not(.chip--active) {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.chip--active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chip--set {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ---------- alert ---------- */
+.alert {
+    display: flex;
+    gap: var(--s3);
+    padding: var(--s4);
+    background: var(--card);
+    border-left: 3px solid var(--ink-700);
+}
+
+.alert svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.alert--error {
+    border-left-color: var(--error);
+}
+
+.alert--success {
+    border-left-color: var(--success);
+}
+
+.alert--info {
+    border-left-color: var(--ink-700);
+}
+
+/* ---------- empty state ---------- */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s4);
+    padding: var(--s9) var(--s6);
+    border: var(--hairline);
+    text-align: center;
+}
+
+.empty p {
+    max-width: 42ch;
+}
+
+/* ---------- skeleton and spinner ---------- */
+.skel {
+    background: var(--paper-1);
+    border: var(--hairline);
+}
+
+.skel__line {
+    height: 12px;
+    background: var(--paper-2);
+}
+
+.skel__art {
+    height: 190px;
+    background: var(--paper-2);
+}
+
+/* Any skeleton part breathes, so loading reads as loading. */
+.skel__line,
+.skel__art {
+    animation: skel-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skel-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 2px solid var(--rule-2);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.spinner--lg {
+    width: 32px;
+    height: 32px;
+}
+
+.spinner--inverse {
+    border-color: rgba(247, 244, 237, 0.35);
+    border-top-color: var(--paper);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+

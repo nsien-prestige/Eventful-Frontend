@@ -1,0 +1,11 @@
+/* Footer — the shared .foot classes live in styles/components/chrome.css.
+   Only the parts specific to this component are here. */
+
+.foot__col--brand {
+    flex: 1.6 1 240px;
+}
+
+.foot__blurb {
+    margin-top: var(--s3);
+    max-width: 28ch;
+}

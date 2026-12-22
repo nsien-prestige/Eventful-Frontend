@@ -1,87 +1,100 @@
 import { renderHomePage } from "./pages/home/home";
 import { renderLogin } from "./pages/login/login";
 import { renderSignup } from "./pages/signup/signup";
-import { renderNavbar } from "./components/navbar/navbar";
+import { renderNavbar, teardownNavbar } from "./components/navbar/navbar";
+import { renderFooter } from "./components/footer/footer";
 import { renderExplore } from "./pages/explore/explore";
 import { renderCreateLanding } from "./pages/create/createLanding";
-import { isLoggedIn, requireAuth } from "./utils/auth";
+import { isLoggedIn, isTokenValid, logout, requireAuth } from "./utils/auth";
+import { closeDeleteModal } from "./components/confirm-delete/confirmDelete";
 import { renderMyEvents } from "./pages/my-events/my-events";
 import { renderEventDetails } from "./pages/event-details/event-details";
 import { renderCreateEventPage } from "./pages/create/createEventPage";
 import { renderDashboard } from "./pages/dashboard/dashboard";
 import { renderPaymentCallback } from "./pages/payment-callback/paymentCallback";
 
-const routes: Record<string, () => void> = {
-    "/": renderHomePage,
-    "/login": renderLogin,
-    "/signup": renderSignup,
-    "/explore": renderExplore,
-    "/create": renderCreateLanding,
-    "/my-events": renderMyEvents,
-    "/dashboard": renderDashboard,
-    "/create/new": renderCreateEventPage,
-    "/payment/callback": renderPaymentCallback,
+interface Route {
+    render: () => void;
+    /** The approved design puts the footer on the browsing pages only. */
+    footer?: boolean;
+    navbar?: boolean;
+    protected?: boolean;
+}
+
+const HOME: Route = { render: renderHomePage, footer: true, navbar: true };
+
+const routes: Record<string, Route> = {
+    "/": HOME,
+    "/login": { render: renderLogin },
+    "/signup": { render: renderSignup },
+    "/explore": { render: renderExplore, footer: true, navbar: true },
+    "/create": { render: renderCreateLanding, footer: true, navbar: true },
+    "/my-events": { render: renderMyEvents, navbar: true, protected: true },
+    "/dashboard": { render: renderDashboard, navbar: true, protected: true },
+    "/create/new": { render: renderCreateEventPage, navbar: true, protected: true },
+    "/payment/callback": { render: renderPaymentCallback },
 };
 
 const authRoutes = ["/login", "/signup"];
 
-const protectedRoutes = ["/create/new", "/my-events", "/dashboard"];
+/** Event details is the one route with an id in the path. */
+function eventDetailsRoute(path: string): Route | null {
+    if (!path.startsWith("/event/")) return null;
+
+    const publicId = path.split("/event/")[1];
+    if (!publicId) return null;
+
+    return {
+        render: () => renderEventDetails(publicId),
+        footer: true,
+        navbar: true,
+    };
+}
 
 export function navigate(path: string) {
-    applyTheme(path);
     window.history.pushState({}, "", path);
+    // Only here, not in router(): popstate keeps the browser's own scroll
+    // restoration, so Back returns you to where you were.
+    window.scrollTo(0, 0);
     router();
 }
 
 export function router() {
     const path = window.location.pathname;
+
+    // An expired token is worse than none: it renders a signed-in navbar for a
+    // session every API call rejects. Clear it once, here, before anything reads it.
+    if (isLoggedIn() && !isTokenValid()) logout();
+
     const app = document.getElementById("app")!;
     const navbarRoot = document.getElementById("navbar")!;
+    const footerRoot = document.getElementById("footer")!;
 
     app.innerHTML = "";
     navbarRoot.innerHTML = "";
+    footerRoot.innerHTML = "";
+    // The delete dialog lives on <body>, so clearing #app does not remove it.
+    closeDeleteModal();
 
-    const loggedIn = isLoggedIn();
+    // An unknown path falls back to home, chrome included.
+    const route = eventDetailsRoute(path) || routes[path] || HOME;
 
-    if (protectedRoutes.includes(path)) {
-        if (!requireAuth()) return;
-    }
+    if (route.protected && !requireAuth()) return;
 
-    // Prevent logged-in users from visiting auth pages
-    if (authRoutes.includes(path) && loggedIn) {
+    // Validity, not mere presence: an expired token must not lock /login away.
+    if (authRoutes.includes(path) && isTokenValid()) {
         const redirectTo = sessionStorage.getItem("redirectAfterLogin") || "/";
         sessionStorage.removeItem("redirectAfterLogin");
         navigate(redirectTo);
         return;
     }
 
-    // Hide navbar on auth pages and payment callback
-    const hideNavbarRoutes = [...authRoutes, "/payment/callback"];
-    if (!hideNavbarRoutes.includes(path)) {
-        renderNavbar(navbarRoot);
-    }
+    if (route.navbar) renderNavbar(navbarRoot);
+    else teardownNavbar();
 
-    // Dynamic event detail route
-    if (path.startsWith("/event/")) {
-        const publicId = path.split("/event/")[1];
-        renderEventDetails(publicId);
-        return;
-    }
+    if (route.footer) renderFooter(footerRoot);
 
-    const route = routes[path] || renderHomePage;
-    route();
+    route.render();
 }
 
 window.addEventListener("popstate", router);
-
-function applyTheme(path: string) {
-    if (path === "/create") {
-        document.body.setAttribute("data-theme", "create");
-    } else if (path === "/explore") {
-        document.body.setAttribute("data-theme", "buy");
-    } else if (path === "/sell") {
-        document.body.setAttribute("data-theme", "sell");
-    } else {
-        document.body.removeAttribute("data-theme");
-    }
-}

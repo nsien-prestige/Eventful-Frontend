@@ -1,0 +1,140 @@
+/* How it works, the creators band and the closing call to action. */
+
+.home__steps {
+    gap: 0;
+}
+
+.home__step {
+    gap: var(--s3);
+    padding: var(--s7) var(--s7) 0 0;
+}
+
+.home__step + .home__step {
+    padding-left: var(--s7);
+    border-left: var(--hairline);
+}
+
+/* ---------- for creators ---------- */
+.home__creators {
+    gap: var(--s11);
+}
+
+/* The sales panel is dropped when no event has tiers; the cap keeps the
+   text column from running to full width when that happens. */
+.home__creatorsLead {
+    gap: var(--s5);
+    max-width: 720px;
+}
+
+.home__promises {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dark-line);
+}
+
+.home__promise {
+    gap: var(--s3);
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--dark-line);
+}
+
+.home__dash {
+    width: 14px;
+    height: 1px;
+    flex: none;
+    background: var(--accent-200);
+}
+
+.home__creatorsActions {
+    gap: var(--s5);
+    padding-top: var(--s4);
+}
+
+.home__salesSlot {
+    width: 520px;
+    flex: none;
+}
+
+.home__salesSlot:empty {
+    display: none;
+}
+
+.home__salesHead {
+    padding-bottom: var(--s4);
+}
+
+.home__meter {
+    margin-top: var(--s5);
+}
+
+/* ---------- closing ---------- */
+.home__closing {
+    padding-top: var(--s12);
+    padding-bottom: var(--s12);
+}
+
+.home__closingRow {
+    gap: var(--s10);
+    padding-top: var(--s7);
+}
+
+.home__closingAside {
+    width: 460px;
+    flex: none;
+    gap: var(--s6);
+}
+
+.home__closingActions {
+    gap: var(--s4);
+}
+
+@media (max-width: 1100px) {
+    .home__creators {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s9);
+    }
+
+    .home__salesSlot {
+        width: auto;
+    }
+}
+
+@media (max-width: 1000px) {
+    .home__steps {
+        flex-direction: column;
+    }
+
+    .home__step {
+        padding: var(--s6) 0 0;
+    }
+
+    .home__step + .home__step {
+        padding-left: 0;
+        border-left: 0;
+        border-top: var(--hairline);
+    }
+
+    .home__closingRow {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s6);
+    }
+
+    .home__closingAside {
+        width: auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .home__closing {
+        padding-top: var(--s9);
+        padding-bottom: var(--s9);
+    }
+
+    .home__creatorsActions,
+    .home__closingActions {
+        flex-wrap: wrap;
+    }
+}

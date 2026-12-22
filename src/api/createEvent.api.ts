@@ -1,5 +1,4 @@
 const API_BASE = import.meta.env.VITE_API_URL;
-console.log("API_BASE:", API_BASE)
 
 import { 
     getTitleData, 
@@ -52,8 +51,6 @@ export async function createEvent(): Promise<any> {
         tickets: pricingData.length > 0 ? pricingData : undefined,
     };
 
-    console.log("Creating event with payload:", payload);
-
     const response = await fetch(`${API_BASE}/events/create`, {
         method: "POST",
         headers: {
@@ -64,8 +61,11 @@ export async function createEvent(): Promise<any> {
     });
 
     if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create event");
+        // The body is not always JSON: a proxy 413 or an HTML 502 reaches here too.
+        const body = await response.json().catch(() => ({}));
+        // Nest sends an array of messages when the DTO fails validation.
+        const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
+        throw new Error(message || response.statusText || "Failed to create event");
     }
 
     return response.json();

@@ -1,0 +1,83 @@
+/* Toggles, quantity steppers and avatars. */
+
+.toggle {
+    width: 44px;
+    height: 24px;
+    border: var(--hairline-strong);
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    flex: none;
+}
+
+.toggle__knob {
+    width: 16px;
+    height: 16px;
+    background: var(--rule-2);
+}
+
+.toggle--on {
+    background: var(--ink);
+    border-color: var(--ink);
+    justify-content: flex-end;
+}
+
+.toggle--on .toggle__knob {
+    background: var(--paper);
+}
+
+/* ---------- quantity stepper ---------- */
+.qty {
+    display: inline-flex;
+    align-items: stretch;
+    border: var(--hairline-strong);
+}
+
+.qty button {
+    width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.qty button[disabled] {
+    color: var(--ink-600);
+    cursor: not-allowed;
+}
+
+.qty__value {
+    width: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: var(--hairline-strong);
+    border-right: var(--hairline-strong);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+}
+
+.avatar--sm {
+    width: 24px;
+    height: 24px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+}
+
